@@ -1,0 +1,26 @@
+{
+  "ii": 190,
+  "makespan": 239,
+  "memory_capacity_enabled": true,
+  "nodes": {
+    "0": {"start": 0, "slot": 0, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 0, "end": 4, "duration": 4}, {"phase_id": 1, "resource_name": "wsram.in", "start": 0, "end": 4, "duration": 4}]},
+    "1": {"start": 40, "slot": 40, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 40, "end": 44, "duration": 4}, {"phase_id": 1, "resource_name": "wsram.in", "start": 40, "end": 44, "duration": 4}]},
+    "2": {"start": 0, "slot": 0, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 0, "end": 9, "duration": 9}, {"phase_id": 1, "resource_name": "rsram", "start": 0, "end": 9, "duration": 9}]},
+    "3": {"start": 9, "slot": 9, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "tensor_core", "start": 9, "end": 19, "duration": 10}, {"phase_id": 1, "resource_name": "wsram.out", "start": 9, "end": 19, "duration": 10}, {"phase_id": 2, "resource_name": "asram.out", "start": 9, "end": 19, "duration": 10}]},
+    "4": {"start": 39, "slot": 39, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 39, "end": 40, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 39, "end": 40, "duration": 1}]},
+    "5": {"start": 40, "slot": 40, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 40, "end": 41, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 40, "end": 41, "duration": 1}]},
+    "6": {"start": 41, "slot": 41, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 41, "end": 102, "duration": 61}, {"phase_id": 1, "resource_name": "rsram", "start": 41, "end": 102, "duration": 61}]},
+    "7": {"start": 102, "slot": 102, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 102, "end": 103, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 102, "end": 103, "duration": 1}]},
+    "8": {"start": 103, "slot": 103, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 103, "end": 104, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 103, "end": 104, "duration": 1}]},
+    "9": {"start": 104, "slot": 104, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 104, "end": 124, "duration": 20}, {"phase_id": 1, "resource_name": "rsram", "start": 104, "end": 124, "duration": 20}]},
+    "10": {"start": 125, "slot": 125, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 125, "end": 186, "duration": 61}, {"phase_id": 1, "resource_name": "rsram", "start": 125, "end": 186, "duration": 61}]},
+    "11": {"start": 124, "slot": 124, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 124, "end": 125, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 124, "end": 125, "duration": 1}]},
+    "12": {"start": 186, "slot": 186, "iteration": 0, "phases": [{"phase_id": 0, "resource_name": "odma1", "start": 186, "end": 190, "duration": 4}, {"phase_id": 1, "resource_name": "asram.in", "start": 186, "end": 190, "duration": 4}, {"phase_id": 2, "resource_name": "rsram", "start": 186, "end": 190, "duration": 4}]},
+    "13": {"start": 199, "slot": 9, "iteration": 1, "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 199, "end": 229, "duration": 30}, {"phase_id": 1, "resource_name": "rsram", "start": 199, "end": 229, "duration": 30}]},
+    "14": {"start": 229, "slot": 39, "iteration": 1, "phases": [{"phase_id": 0, "resource_name": "tensor_core", "start": 229, "end": 239, "duration": 10}, {"phase_id": 1, "resource_name": "wsram.out", "start": 229, "end": 239, "duration": 10}, {"phase_id": 2, "resource_name": "asram.out", "start": 229, "end": 239, "duration": 10}]}
+  },
+  "flows": [{"idx": 0, "kind": "internal", "prod": 12, "prod_label": "12", "cons": 14, "delta": 0, "write_resource": 8, "read_resource": 9, "write_resource_name": "asram.in", "read_resource_name": "asram.out", "memory": 1, "memory_name": "asram", "bank": "ping", "write_time": 186, "write_end": 190, "read_time": 229, "read_end": 239, "release_time": 239, "write_resource": 8, "read_resource": 9}, {"idx": 1, "kind": "internal", "prod": 0, "prod_label": "0", "cons": 3, "delta": 0, "write_resource": 6, "read_resource": 7, "write_resource_name": "wsram.in", "read_resource_name": "wsram.out", "memory": 0, "memory_name": "wsram", "bank": "pong", "write_time": 0, "write_end": 4, "read_time": 9, "read_end": 19, "release_time": 19, "write_resource": 6, "read_resource": 7}, {"idx": 2, "kind": "internal", "prod": 1, "prod_label": "1", "cons": 14, "delta": 0, "write_resource": 6, "read_resource": 7, "write_resource_name": "wsram.in", "read_resource_name": "wsram.out", "memory": 0, "memory_name": "wsram", "bank": "pong", "write_time": 40, "write_end": 44, "read_time": 229, "read_end": 239, "release_time": 239, "write_resource": 6, "read_resource": 7}],
+  "verify": {"ok": true, "node_time_ok": true, "dependency_ok": true, "resource_slot_ok": true, "vector_issue_gap_ok": true, "bank_slot_ok": true, "bank_port_ok": true, "errors": []},
+  "bank_load": {},
+  "bank_capacity": {"wsram": 2, "asram": 2}
+}

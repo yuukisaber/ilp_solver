@@ -1,0 +1,293 @@
+{
+  "N": 9,
+  "Tmax": 5612,
+  "R": [
+    0,
+    1,
+    2,
+    3,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "cap": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1
+  },
+  "commands": {
+    "0": {
+      "latency": 308,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_0: D2R load Q"
+    },
+    "1": {
+      "latency": 246,
+      "resources": [
+        3,
+        8,
+        10
+      ],
+      "name": "cmd_1: R2A MoveQ"
+    },
+    "2": {
+      "latency": 154,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_2: D2W load K"
+    },
+    "3": {
+      "latency": 568,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_3: QKt"
+    },
+    "4": {
+      "latency": 154,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_4: load V"
+    },
+    "5": {
+      "latency": 2376,
+      "resources": [
+        1
+      ],
+      "name": "cmd_5: softmax"
+    },
+    "6": {
+      "latency": 374,
+      "resources": [
+        3,
+        8,
+        10
+      ],
+      "name": "cmd_6: R2A moveP"
+    },
+    "7": {
+      "latency": 568,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_7: PV"
+    },
+    "8": {
+      "latency": 864,
+      "resources": [
+        1,
+        10
+      ],
+      "name": "cmd_8: Divl+diag*N_oh"
+    }
+  },
+  "P": {
+    "0": {
+      "latency": 308,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_0: D2R load Q"
+    },
+    "1": {
+      "latency": 246,
+      "resources": [
+        3,
+        8,
+        10
+      ],
+      "name": "cmd_1: R2A MoveQ"
+    },
+    "2": {
+      "latency": 154,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_2: D2W load K"
+    },
+    "3": {
+      "latency": 568,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_3: QKt"
+    },
+    "4": {
+      "latency": 154,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_4: load V"
+    },
+    "5": {
+      "latency": 2376,
+      "resources": [
+        1
+      ],
+      "name": "cmd_5: softmax"
+    },
+    "6": {
+      "latency": 374,
+      "resources": [
+        3,
+        8,
+        10
+      ],
+      "name": "cmd_6: R2A moveP"
+    },
+    "7": {
+      "latency": 568,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_7: PV"
+    },
+    "8": {
+      "latency": 864,
+      "resources": [
+        1,
+        10
+      ],
+      "name": "cmd_8: Divl+diag*N_oh"
+    }
+  },
+  "dep_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      7,
+      8
+    ]
+  ],
+  "delta": {
+    "0,1": 0,
+    "1,3": 0,
+    "2,3": 0,
+    "3,5": 0,
+    "4,5": 0,
+    "5,6": 0,
+    "5,7": 0,
+    "6,7": 0,
+    "4,7": 0,
+    "7,8": 0
+  },
+  "flows": [
+    {
+      "kind": "internal",
+      "prod": 1,
+      "cons": 3,
+      "mem": 1,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 246,
+      "r_off": 0,
+      "r_dur": 568,
+      "write_resource": 8,
+      "read_resource": 9
+    },
+    {
+      "kind": "internal",
+      "prod": 2,
+      "cons": 3,
+      "mem": 0,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 154,
+      "r_off": 0,
+      "r_dur": 568,
+      "write_resource": 6,
+      "read_resource": 7
+    },
+    {
+      "kind": "internal",
+      "prod": 4,
+      "cons": 7,
+      "mem": 0,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 154,
+      "r_off": 0,
+      "r_dur": 568,
+      "write_resource": 6,
+      "read_resource": 7
+    },
+    {
+      "kind": "internal",
+      "prod": 6,
+      "cons": 7,
+      "mem": 1,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 374,
+      "r_off": 0,
+      "r_dur": 568,
+      "write_resource": 8,
+      "read_resource": 9
+    }
+  ],
+  "versioned_buffers": []
+}
