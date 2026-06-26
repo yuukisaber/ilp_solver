@@ -1,0 +1,402 @@
+{
+  "N": 12,
+  "Tmax": 42,
+  "R": [
+    0,
+    1,
+    2,
+    3,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "cap": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1
+  },
+  "commands": {
+    "0": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_0: load_Aping_full_to_RSRAM"
+    },
+    "1": {
+      "latency": 2,
+      "resources": [
+        3,
+        8
+      ],
+      "name": "cmd_1: Hlink_Aping_to_ASRAM"
+    },
+    "2": {
+      "latency": 3,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_2: Vlink_Wping_to_WSRAM"
+    },
+    "3": {
+      "latency": 8,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_3: tmm_mm_Aping_full"
+    },
+    "4": {
+      "latency": 1,
+      "resources": [
+        1,
+        10
+      ],
+      "name": "cmd_4: silu_mm_ping"
+    },
+    "5": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_5: store_ping"
+    },
+    "6": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_6: load_Apong_full_to_RSRAM"
+    },
+    "7": {
+      "latency": 2,
+      "resources": [
+        3,
+        8
+      ],
+      "name": "cmd_7: Hlink_Apong_to_ASRAM"
+    },
+    "8": {
+      "latency": 3,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_8: Vlink_Wpong_to_WSRAM"
+    },
+    "9": {
+      "latency": 8,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_9: tmm_mm_Apong_full"
+    },
+    "10": {
+      "latency": 1,
+      "resources": [
+        1,
+        10
+      ],
+      "name": "cmd_10: silu_mm_pong"
+    },
+    "11": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_11: store_pong"
+    }
+  },
+  "P": {
+    "0": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_0: load_Aping_full_to_RSRAM"
+    },
+    "1": {
+      "latency": 2,
+      "resources": [
+        3,
+        8
+      ],
+      "name": "cmd_1: Hlink_Aping_to_ASRAM"
+    },
+    "2": {
+      "latency": 3,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_2: Vlink_Wping_to_WSRAM"
+    },
+    "3": {
+      "latency": 8,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_3: tmm_mm_Aping_full"
+    },
+    "4": {
+      "latency": 1,
+      "resources": [
+        1,
+        10
+      ],
+      "name": "cmd_4: silu_mm_ping"
+    },
+    "5": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_5: store_ping"
+    },
+    "6": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_6: load_Apong_full_to_RSRAM"
+    },
+    "7": {
+      "latency": 2,
+      "resources": [
+        3,
+        8
+      ],
+      "name": "cmd_7: Hlink_Apong_to_ASRAM"
+    },
+    "8": {
+      "latency": 3,
+      "resources": [
+        2,
+        6
+      ],
+      "name": "cmd_8: Vlink_Wpong_to_WSRAM"
+    },
+    "9": {
+      "latency": 8,
+      "resources": [
+        0,
+        7,
+        9
+      ],
+      "name": "cmd_9: tmm_mm_Apong_full"
+    },
+    "10": {
+      "latency": 1,
+      "resources": [
+        1,
+        10
+      ],
+      "name": "cmd_10: silu_mm_pong"
+    },
+    "11": {
+      "latency": 1,
+      "resources": [
+        2,
+        10
+      ],
+      "name": "cmd_11: store_pong"
+    }
+  },
+  "dep_edges": [
+    [
+      2,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      3,
+      9
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      9,
+      3
+    ]
+  ],
+  "delta": {
+    "2,0": 0,
+    "0,1": 0,
+    "1,3": 0,
+    "2,3": 0,
+    "2,8": 0,
+    "8,6": 0,
+    "6,7": 0,
+    "1,7": 0,
+    "7,9": 0,
+    "8,9": 0,
+    "3,9": 0,
+    "3,4": 0,
+    "4,5": 0,
+    "9,10": 0,
+    "10,11": 0,
+    "9,3": 1
+  },
+  "flows": [
+    {
+      "kind": "internal",
+      "prod": 1,
+      "cons": 3,
+      "delta": 0,
+      "mem": 1,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 2,
+      "r_off": 0,
+      "r_dur": 8,
+      "write_resource": 8,
+      "read_resource": 9
+    },
+    {
+      "kind": "internal",
+      "prod": 2,
+      "cons": 3,
+      "delta": 0,
+      "mem": 0,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 3,
+      "r_off": 0,
+      "r_dur": 8,
+      "write_resource": 6,
+      "read_resource": 7
+    },
+    {
+      "kind": "internal",
+      "prod": 7,
+      "cons": 9,
+      "delta": 0,
+      "mem": 1,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 2,
+      "r_off": 0,
+      "r_dur": 8,
+      "write_resource": 8,
+      "read_resource": 9
+    },
+    {
+      "kind": "internal",
+      "prod": 8,
+      "cons": 9,
+      "delta": 0,
+      "mem": 0,
+      "fixed_bank": -1,
+      "fp": 1,
+      "initial_time": 0,
+      "w_off": 0,
+      "w_dur": 3,
+      "r_off": 0,
+      "r_dur": 8,
+      "write_resource": 6,
+      "read_resource": 7
+    }
+  ],
+  "versioned_buffers": [
+    "A_ping",
+    "W_ping",
+    "A_pong",
+    "W_pong"
+  ],
+  "metadata": {
+    "kernel": "multicore_prefill_up_gate_silu_dot",
+    "model_unit": "one ping/pong super-iteration containing one full mm_ping and one full mm_pong",
+    "source_range": "a4e_multi_core/src/kernels/kernel_lib_llama3.1_bf16/prefill_ffn.c:528-689",
+    "latency_assumptions": {
+      "load_A_full": "4 * 114 = 456",
+      "Hlink_A_full": "8 * 242 = 1936",
+      "Vlink_W_full": "4 * 600 = 2400",
+      "MM_full": "8 * 1052 = 8416",
+      "SiLU_full": "2 * 378 = 756",
+      "store_full": "2 * 30 = 60"
+    },
+    "dependency_notes": [
+      "Hlink/Vlink/load nodes are aggregated by ping/pong target buffer.",
+      "SiLU nodes are aggregated by complete mm result buffer instead of row block.",
+      "The edge mm_ping -> mm_pong fixes the visual order inside this super-iteration.",
+      "The edge mm_pong -> mm_ping has delta=1 and creates the ping/pong recurrence.",
+      "This is a coarse Core steady-state model, not a precise source issue trace."
+    ]
+  }
+}

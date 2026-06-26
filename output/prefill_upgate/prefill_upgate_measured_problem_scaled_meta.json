@@ -1,0 +1,31 @@
+{
+  "target_resource": 0,
+  "target_resource_name": "tensor_core",
+  "target_total_latency": 16832,
+  "faster": 1052,
+  "bump_indices": [],
+  "resource_totals_before": {
+    "2": 5832,
+    "10": 2544,
+    "3": 3872,
+    "8": 3872,
+    "6": 4800,
+    "0": 16832,
+    "7": 16832,
+    "9": 16832,
+    "1": 1512
+  },
+  "resource_totals_after": {
+    "2": 10,
+    "10": 6,
+    "3": 4,
+    "8": 4,
+    "6": 6,
+    "0": 16,
+    "7": 16,
+    "9": 16,
+    "1": 2
+  },
+  "target_upper": 69,
+  "violations": {}
+}

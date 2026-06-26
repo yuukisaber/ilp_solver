@@ -312,6 +312,25 @@ python3 src/util/make_resource_balanced_problem.py \
 
 后面如果你要把解还原回真实时间，`adjust_solution_for_plot.py` 的 `--factor` 应该和这个 `faster` 保持一致。
 
+`faster` 不是硬件参数，而是这个脚本选出来的整数时间缩放系数。
+选择逻辑在 `src/util/make_resource_balanced_problem.py` 里：
+
+1. 先统计每个 resource 上的总 latency。
+2. 找总 latency 最大的 resource，作为当前瓶颈资源。
+3. 根据 `--target-upper` 生成一批候选缩放系数。默认
+   `--target-upper 69`，意思是希望瓶颈资源缩放后的总 latency 不要太大。
+4. 对候选系数逐个尝试，把 latency / flow duration 做
+   `ceil(value / faster)`。
+5. 如果某些瓶颈节点只差 1 cycle 就能被候选系数整除，脚本允许先把这些
+   节点 `+1 cycle`，这些节点会记录在 meta 的 `bump_indices`。
+6. 缩放后重新检查各 resource 的总 latency，避免因为 `ceil` 误差把非瓶颈
+   resource 变成更大的瓶颈。
+
+缩放便于求解，是因为这个 solver 在整数时间轴上建模。`II`、`Tmax` 和
+每个 node 的 latency 越大，slot 变量和资源/Bank 约束越多，MILP 搜索空间
+越大。缩放后求的是一个量化后的近似问题，通常更快；代价是时间精度变粗，
+还原后的开始时间会按缩放粒度对齐，不是逐 cycle 精确最优。
+
 ---
 
 ## 4.3 把缩放解还原回真实时间：`adjust_solution_for_plot.py`

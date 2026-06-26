@@ -1,0 +1,25 @@
+{
+  "ii": 16,
+  "makespan": 26,
+  "memory_capacity_enabled": true,
+  "vector_issue_gap_enabled": true,
+  "bank_slot_period": 32,
+  "bank_capacity": {"wsram": 1, "asram": 1},
+  "nodes": {
+    "0": {"start": 5, "slot": 5, "iteration": 0, "name": "cmd_0: load_Aping_full_to_RSRAM", "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 5, "end": 6, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 5, "end": 6, "duration": 1}]},
+    "1": {"start": 6, "slot": 6, "iteration": 0, "name": "cmd_1: Hlink_Aping_to_ASRAM", "phases": [{"phase_id": 0, "resource_name": "odma1", "start": 6, "end": 8, "duration": 2}, {"phase_id": 1, "resource_name": "asram.in", "start": 6, "end": 8, "duration": 2}]},
+    "2": {"start": 2, "slot": 2, "iteration": 0, "name": "cmd_2: Vlink_Wping_to_WSRAM", "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 2, "end": 5, "duration": 3}, {"phase_id": 1, "resource_name": "wsram.in", "start": 2, "end": 5, "duration": 3}]},
+    "3": {"start": 8, "slot": 8, "iteration": 0, "name": "cmd_3: tmm_mm_Aping_full", "phases": [{"phase_id": 0, "resource_name": "tensor_core", "start": 8, "end": 16, "duration": 8}, {"phase_id": 1, "resource_name": "wsram.out", "start": 8, "end": 16, "duration": 8}, {"phase_id": 2, "resource_name": "asram.out", "start": 8, "end": 16, "duration": 8}]},
+    "4": {"start": 16, "slot": 0, "iteration": 1, "name": "cmd_4: silu_mm_ping", "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 16, "end": 17, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 16, "end": 17, "duration": 1}]},
+    "5": {"start": 17, "slot": 1, "iteration": 1, "name": "cmd_5: store_ping", "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 17, "end": 18, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 17, "end": 18, "duration": 1}]},
+    "6": {"start": 10, "slot": 10, "iteration": 0, "name": "cmd_6: load_Apong_full_to_RSRAM", "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 10, "end": 11, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 10, "end": 11, "duration": 1}]},
+    "7": {"start": 11, "slot": 11, "iteration": 0, "name": "cmd_7: Hlink_Apong_to_ASRAM", "phases": [{"phase_id": 0, "resource_name": "odma1", "start": 11, "end": 13, "duration": 2}, {"phase_id": 1, "resource_name": "asram.in", "start": 11, "end": 13, "duration": 2}]},
+    "8": {"start": 6, "slot": 6, "iteration": 0, "name": "cmd_8: Vlink_Wpong_to_WSRAM", "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 6, "end": 9, "duration": 3}, {"phase_id": 1, "resource_name": "wsram.in", "start": 6, "end": 9, "duration": 3}]},
+    "9": {"start": 16, "slot": 0, "iteration": 1, "name": "cmd_9: tmm_mm_Apong_full", "phases": [{"phase_id": 0, "resource_name": "tensor_core", "start": 16, "end": 24, "duration": 8}, {"phase_id": 1, "resource_name": "wsram.out", "start": 16, "end": 24, "duration": 8}, {"phase_id": 2, "resource_name": "asram.out", "start": 16, "end": 24, "duration": 8}]},
+    "10": {"start": 24, "slot": 8, "iteration": 1, "name": "cmd_10: silu_mm_pong", "phases": [{"phase_id": 0, "resource_name": "vector_core", "start": 24, "end": 25, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 24, "end": 25, "duration": 1}]},
+    "11": {"start": 25, "slot": 9, "iteration": 1, "name": "cmd_11: store_pong", "phases": [{"phase_id": 0, "resource_name": "odma0", "start": 25, "end": 26, "duration": 1}, {"phase_id": 1, "resource_name": "rsram", "start": 25, "end": 26, "duration": 1}]}
+  },
+  "flows": [{"idx": 0, "prod": 1, "cons": 3, "delta": 0, "memory_name": "asram", "start_bank": "ping", "bank": "ping", "write_time": 6, "write_end": 8, "read_time": 8, "read_end": 16, "release_time": 16, "write_resource": 8, "read_resource": 9}, {"idx": 1, "prod": 2, "cons": 3, "delta": 0, "memory_name": "wsram", "start_bank": "ping", "bank": "ping", "write_time": 2, "write_end": 5, "read_time": 8, "read_end": 16, "release_time": 16, "write_resource": 6, "read_resource": 7}, {"idx": 2, "prod": 7, "cons": 9, "delta": 0, "memory_name": "asram", "start_bank": "pong", "bank": "pong", "write_time": 11, "write_end": 13, "read_time": 16, "read_end": 24, "release_time": 24, "write_resource": 8, "read_resource": 9}, {"idx": 3, "prod": 8, "cons": 9, "delta": 0, "memory_name": "wsram", "start_bank": "pong", "bank": "pong", "write_time": 6, "write_end": 9, "read_time": 16, "read_end": 24, "release_time": 24, "write_resource": 6, "read_resource": 7}],
+  "verify": {"ok": true, "node_time_ok": true, "dependency_ok": true, "resource_slot_ok": true, "vector_issue_gap_ok": true, "bank_slot_ok": true, "bank_port_ok": true, "errors": []},
+  "bank_load": {}
+}

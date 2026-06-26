@@ -279,7 +279,7 @@ def plot_gantt(solution, num_iterations=4, save_path="figure/ilp4_gantt_final.pn
                     ha="center",
                     va="center",
                     fontsize=7,
-                    color="white",
+                    color="black",
                     fontweight="bold",
                     zorder=4,
                     linespacing=1.05,
