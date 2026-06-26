@@ -1,19 +1,20 @@
-# Prefill Up-Gate Ping/Pong ILP
+# Prefill Up-Gate ILP
 
 这个目录用现有 `ilp_bank_solver` 试建
 `a4e_multi_core/src/kernels/kernel_lib_llama3.1_bf16/prefill_ffn.c`
 里 `multicore_prefill_up_gate_silu_dot()` 的 Core 稳态流水。
 
-当前模型按 ping/pong result buffer 建模，不再按 `acc0..acc3` 和
-`row0/row1` 展开。一个 ILP iteration 表示一对完整的：
+当前版本是 6-node 简化模型：一个 ILP iteration 表示一个完整 MM result buffer。
+`P` 里不再手动区分 `ping` / `pong`，重复画多个 iteration 时，`flows` 会让
+ASRAM/WSRAM bank 在 iteration 之间交替，所以图上仍然能看 ping/pong 行为。
 
 ```text
-mm_ping -> silu_mm_ping -> store_ping
-mm_pong -> silu_mm_pong -> store_pong
+Vlink_W -> load_A -> Hlink_A -> tmm_mm -> silu_mm -> store
 ```
 
-所以这里的 `II` 单位是“一对 ping/pong MM”的间隔。如果要和单个完整 MM 的吞吐
-对比，用 `II / 2` 辅助理解。
+这里的 `II` 单位就是“一个完整 MM result buffer”的间隔。这个抽象比显式写
+`mm_ping` / `mm_pong` 更适合当前试用：如果 ping 和 pong 的 latency、资源和依赖
+完全一致，就不需要在 `P` 里复制两套节点。
 
 ## 能力边界
 
@@ -29,22 +30,16 @@ mm_pong -> silu_mm_pong -> store_pong
 
 ## 节点
 
-`prefill_upgate_problem.json` 是手写 raw problem。当前只有 12 个真实 work node：
+`prefill_upgate_problem.json` 是手写 raw problem。当前只有 6 个真实 work node：
 
 | ID | 节点 | cycle | 资源 |
 | --: | ---- | ----: | ---- |
-| 0 | `load_Aping_full_to_RSRAM` | 456 | `odma0`, `rsram` |
-| 1 | `Hlink_Aping_to_ASRAM` | 1936 | `odma1`, `asram.in` |
-| 2 | `Vlink_Wping_to_WSRAM` | 2400 | `odma0`, `wsram.in` |
-| 3 | `tmm_mm_Aping_full` | 8416 | `tensor_core`, `wsram.out`, `asram.out` |
-| 4 | `silu_mm_ping` | 756 | `vector_core`, `rsram` |
-| 5 | `store_ping` | 60 | `odma0`, `rsram` |
-| 6 | `load_Apong_full_to_RSRAM` | 456 | `odma0`, `rsram` |
-| 7 | `Hlink_Apong_to_ASRAM` | 1936 | `odma1`, `asram.in` |
-| 8 | `Vlink_Wpong_to_WSRAM` | 2400 | `odma0`, `wsram.in` |
-| 9 | `tmm_mm_Apong_full` | 8416 | `tensor_core`, `wsram.out`, `asram.out` |
-| 10 | `silu_mm_pong` | 756 | `vector_core`, `rsram` |
-| 11 | `store_pong` | 60 | `odma0`, `rsram` |
+| 0 | `load_A_full_to_RSRAM` | 456 | `odma0`, `rsram` |
+| 1 | `Hlink_A_to_ASRAM` | 1936 | `odma1`, `asram.in` |
+| 2 | `Vlink_W_to_WSRAM` | 2400 | `odma0`, `wsram.in` |
+| 3 | `tmm_mm_full` | 8416 | `tensor_core`, `wsram.out`, `asram.out` |
+| 4 | `silu_mm` | 756 | `vector_core`, `rsram` |
+| 5 | `store` | 60 | `odma0`, `rsram` |
 
 cycle 聚合来源：
 
@@ -57,8 +52,8 @@ SiLU_full = 2 * 378 = 756
 store_full = 2 * 30 = 60
 ```
 
-这里的 `MM_full` 是一个完整 ping 或 pong result buffer 的 MM 计算；`SiLU_full`
-是整块 MM 结果的后处理，不再拆成 `silu_row0` / `silu_row1`。
+这里的 `MM_full` 是一个完整 result buffer 的 MM 计算；`SiLU_full` 是整块 MM 结果的
+后处理，不再拆成 row block。
 
 ## 依赖
 
@@ -68,32 +63,44 @@ store_full = 2 * 30 = 60
 start(dst) >= start(src) + latency(src) - delta(src,dst) * II
 ```
 
-当前依赖按 ping/pong buffer 写：
+当前依赖：
 
 | 规则 | delta | 含义 |
 | ---- | ----: | ---- |
-| `Vlink_Wping -> load_Aping -> Hlink_Aping` | 0 | 粗粒度保持源码里 Vlink 先发、A load/Hlink 后发的相对顺序 |
-| `Hlink_Aping -> mm_ping` | 0 | ping MM 消费 ASRAM A |
-| `Vlink_Wping -> mm_ping` | 0 | ping MM 消费 WSRAM W |
-| `Vlink_Wping -> Vlink_Wpong` | 0 | 固定图中 ping/pong 的 Vlink 展示顺序 |
-| `Vlink_Wpong -> load_Apong -> Hlink_Apong` | 0 | pong A/W 准备 |
-| `Hlink_Aping -> Hlink_Apong` | 0 | 固定图中 ping/pong 的 Hlink 展示顺序 |
-| `Hlink_Apong -> mm_pong` | 0 | pong MM 消费 ASRAM A |
-| `Vlink_Wpong -> mm_pong` | 0 | pong MM 消费 WSRAM W |
-| `mm_ping -> mm_pong` | 0 | 一轮 super-iteration 内先 ping 后 pong |
-| `mm_ping -> silu_mm_ping -> store_ping` | 0 | 整个 ping MM 完成后做整块 SiLU/store |
-| `mm_pong -> silu_mm_pong -> store_pong` | 0 | 整个 pong MM 完成后做整块 SiLU/store |
-| `mm_pong -> mm_ping` | 1 | 下一轮 super-iteration 的 ping 依赖上一轮 pong 完成，形成 modulo recurrence |
+| `Vlink_W -> load_A` | 0 | 粗粒度保持源码里 W 准备先发、A load 后发的相对顺序 |
+| `load_A -> Hlink_A` | 0 | A 先进入 RSRAM，再 Hlink 到 ASRAM |
+| `Hlink_A -> tmm_mm` | 0 | MM 消费 ASRAM A |
+| `Vlink_W -> tmm_mm` | 0 | MM 消费 WSRAM W |
+| `tmm_mm -> silu_mm` | 0 | 整个 MM 完成后做整块 SiLU |
+| `silu_mm -> store` | 0 | SiLU 完成后 store |
+| `tmm_mm -> tmm_mm` | 1 | 下一轮 iteration 的 MM 递推，形成稳态 II |
 
-`flows` 只保留 4 条 SRAM 数据流：
+注意：Hlink/Vlink 之间没有真实数据依赖。这里的 `Vlink_W -> load_A` 是为了表达当前
+粗粒度 phase 顺序，不表示 A load 读取 W 的结果。
 
-- `Hlink_Aping -> mm_ping`：ASRAM
-- `Vlink_Wping -> mm_ping`：WSRAM
-- `Hlink_Apong -> mm_pong`：ASRAM
-- `Vlink_Wpong -> mm_pong`：WSRAM
+## Flow
 
-注意：Hlink/Vlink 之间没有真实数据依赖。JSON 里少量 H/V 顺序边是为了让图按
-`ping -> pong` 的粗粒度 phase 顺序展示，不代表 Hlink 读取 Vlink 的结果。
+`flows` 用于 SRAM bank 约束，不只是普通依赖。当前 2 条：
+
+| flow | SRAM | 含义 |
+| ---- | ---- | ---- |
+| `Hlink_A -> tmm_mm` | ASRAM | Hlink 写 ASRAM，MM 从 ASRAM 读 A |
+| `Vlink_W -> tmm_mm` | WSRAM | Vlink 写 WSRAM，MM 从 WSRAM 读 W |
+
+关键字段：
+
+| 字段 | 作用 |
+| ---- | ---- |
+| `prod` / `cons` | producer / consumer 节点 ID |
+| `delta` | flow 的 iteration distance，当前都在同一轮内 |
+| `mem` | `0=wsram`，`1=asram` |
+| `w_off` / `w_dur` | 写阶段 offset / duration |
+| `r_off` / `r_dur` | 读阶段 offset / duration |
+| `write_resource` / `read_resource` | 写/读端口资源 ID |
+| `fixed_bank=-1` | bank 由 solver 选择 |
+
+所以，`flows` 已经能处理“同一类 buffer 在不同 iteration 之间走不同 ping/pong bank”。
+只有当 ping 和 pong 的 latency、资源或依赖本身不同，才需要在 `P` 里显式拆成两套节点。
 
 ## 运行
 
@@ -106,6 +113,9 @@ python3 src/util/make_resource_balanced_problem.py \
   --meta-out output/prefill_upgate/prefill_upgate_measured_problem_scaled_meta.json
 ```
 
+这个命令按主瓶颈资源做 latency 缩放，输出更小的整数模型，便于 solver 搜索。
+`--meta-out` 记录缩放因子，后面展开真实 cycle 要用。
+
 ```bash
 LD_LIBRARY_PATH=/tmp/ilp_solver/3rdparty/highs/build/lib \
   src/ilp_bank_solver \
@@ -114,23 +124,31 @@ LD_LIBRARY_PATH=/tmp/ilp_solver/3rdparty/highs/build/lib \
   --threads 4
 ```
 
+这个命令求解缩放后的 ILP。`--threads 4` 表示 HiGHS 使用 4 个线程。
+
 ```bash
 python3 src/util/adjust_solution_for_plot.py \
   output/prefill_upgate/prefill_upgate_measured_scaled_solution.json \
   test/prefill_upgate/prefill_upgate_problem.json \
   output/prefill_upgate/prefill_upgate_measured_solution_real.json \
-  --factor 1052 \
+  --factor 526 \
   --no-compress
 ```
+
+这个命令把 scaled solution 展开回真实 cycle。`--factor 526` 来自 meta 里的
+`faster`；`--no-compress` 保留原始相对空隙，不再把图压紧。
 
 ```bash
 MPLCONFIGDIR=output/prefill_upgate/matplotlib-cache \
   python3 src/util/final_visual.py \
   output/prefill_upgate/prefill_upgate_measured_solution_real.json \
   --output-root output/prefill_upgate/figs \
-  --num-iterations 3 \
+  --num-iterations 4 \
   --suffix balanced
 ```
+
+这个命令生成 Gantt、SRAM IO、SRAM flow、pingpong IO 图。`--num-iterations 4` 用来把
+多个重复 iteration 画出来，方便看 ping/pong bank 交替。
 
 ## 当前结果
 
@@ -139,17 +157,17 @@ MPLCONFIGDIR=output/prefill_upgate/matplotlib-cache \
 ```json
 {
   "target_resource_name": "tensor_core",
-  "target_total_latency": 16832,
-  "faster": 1052,
+  "target_total_latency": 8416,
+  "faster": 526,
   "resource_totals_after": {
     "0": 16,
     "7": 16,
     "9": 16,
-    "2": 10,
-    "6": 6,
+    "2": 7,
+    "6": 5,
     "3": 4,
     "8": 4,
-    "10": 6,
+    "10": 4,
     "1": 2
   },
   "violations": {}
@@ -160,28 +178,21 @@ solver 结果：
 
 - scaled `II=16`
 - fixed scaled `II=15` infeasible
-- real `II = 16 * 1052 = 16832`
-- real `II / 2 = 8416`，对应单个完整 MM ping 或 pong 的平均吞吐
-- real `makespan=26360`
+- real `II = 16 * 526 = 8416`
+- real `makespan=14788`
 - `verify.ok=true`
-- 图里每个 super-iteration 只有 2 个 MM 和 2 个整块 SiLU
+- 图里每个 iteration 只有 1 个 MM、1 个整块 SiLU、1 个 store
 
 real-cycle 关键窗口：
 
 | 节点 | 真实 cycle 窗口 |
 | ---- | --------------: |
-| `Vlink_Wping_to_WSRAM` | `2104-4504` |
-| `load_Aping_full_to_RSRAM` | `5260-5716` |
-| `Hlink_Aping_to_ASRAM` | `6312-8248` |
-| `tmm_mm_Aping_full` | `8416-16832` |
-| `silu_mm_ping` | `16832-17588` |
-| `store_ping` | `17884-17944` |
-| `Vlink_Wpong_to_WSRAM` | `6312-8712` |
-| `load_Apong_full_to_RSRAM` | `10520-10976` |
-| `Hlink_Apong_to_ASRAM` | `11572-13508` |
-| `tmm_mm_Apong_full` | `16832-25248` |
-| `silu_mm_pong` | `25248-26004` |
-| `store_pong` | `26300-26360` |
+| `Vlink_W_to_WSRAM` | `0-2400` |
+| `load_A_full_to_RSRAM` | `2630-3086` |
+| `Hlink_A_to_ASRAM` | `3156-5092` |
+| `tmm_mm_full` | `5260-13676` |
+| `silu_mm` | `13676-14432` |
+| `store` | `14728-14788` |
 
 图片输出目录：
 
@@ -191,15 +202,9 @@ output/prefill_upgate/figs/prefill_upgate_measured_solution_real/
 
 ## 结论
 
-这个 ping/pong 版本更接近 Excel 图的抽象：SiLU 依赖的是完整 `mm_ping/mm_pong`
-结果，而不是单个 row block。H/V link 也按目标 ping/pong buffer 命名，图上更容易看。
+这个 6-node 版本回答的是“单个完整 MM result buffer 的稳态流水”。因为 TensorCore
+单次完整 MM 已经是 `8416` cycle，且 `tmm_mm -> tmm_mm, delta=1` 形成递推，所以当前
+最小真实 `II` 正好是 `8416`。
 
-吞吐结论不变：Core 仍然被 TensorCore 总占用卡住。一个 super-iteration 有两个
-完整 MM：
-
-```text
-2 * 8416 = 16832 cycle
-```
-
-所以 Hlink/Vlink/SiLU/store 的重排不能把单个完整 MM 的平均吞吐压到 `8416`
-以下。要降低理论 Core II，需要减少 MM 总工作量、降低单次 TC latency，或改变切块。
+如果后续要分析完整函数的 pre/core/post，或者 ping/pong 两边真的存在不同 latency/依赖，
+再把模型提升成 super-iteration 会更合适。
