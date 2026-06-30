@@ -1,0 +1,447 @@
+{
+  "ii": 2106,
+  "makespan": 4211,
+  "memory_capacity_enabled": true,
+  "vector_issue_gap_enabled": true,
+  "bank_slot_period": 4212,
+  "bank_capacity": {
+    "wsram": 1,
+    "asram": 1
+  },
+  "nodes": {
+    "0": {
+      "start": 585,
+      "slot": 585,
+      "iteration": 0,
+      "name": "Vlink_W_next (odma0, dram->wsram)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "odma0",
+          "start": 585,
+          "end": 1185,
+          "duration": 600
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "wsram.in",
+          "start": 585,
+          "end": 1185,
+          "duration": 600
+        }
+      ]
+    },
+    "1": {
+      "start": 468,
+      "slot": 468,
+      "iteration": 0,
+      "name": "Hlink_A_up_next (odma1, lsram->asram)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "odma1",
+          "start": 468,
+          "end": 710,
+          "duration": 242
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "asram.in",
+          "start": 468,
+          "end": 710,
+          "duration": 242
+        }
+      ]
+    },
+    "2": {
+      "start": 1053,
+      "slot": 1053,
+      "iteration": 0,
+      "name": "Hlink_A_dn_next (odma1, lsram->asram)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "odma1",
+          "start": 1053,
+          "end": 1295,
+          "duration": 242
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "asram.in",
+          "start": 1053,
+          "end": 1295,
+          "duration": 242
+        }
+      ]
+    },
+    "3": {
+      "start": 0,
+      "slot": 0,
+      "iteration": 0,
+      "name": "MMA_up (read A_ping + W_cur)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "tensor_core",
+          "start": 0,
+          "end": 1052,
+          "duration": 1052
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "wsram.out",
+          "start": 0,
+          "end": 1052,
+          "duration": 1052
+        },
+        {
+          "phase_id": 2,
+          "resource_name": "asram.out",
+          "start": 0,
+          "end": 1052,
+          "duration": 1052
+        }
+      ]
+    },
+    "4": {
+      "start": 1053,
+      "slot": 1053,
+      "iteration": 0,
+      "name": "MMA_dn (read A_pong + W_cur) [W:A=1:2]",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "tensor_core",
+          "start": 1053,
+          "end": 2105,
+          "duration": 1052
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "wsram.out",
+          "start": 1053,
+          "end": 2105,
+          "duration": 1052
+        },
+        {
+          "phase_id": 2,
+          "resource_name": "asram.out",
+          "start": 1053,
+          "end": 2105,
+          "duration": 1052
+        }
+      ]
+    },
+    "5": {
+      "start": 1053,
+      "slot": 1053,
+      "iteration": 0,
+      "name": "SiLU_up (after MMA_up, vectorcore)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "vector_core",
+          "start": 1053,
+          "end": 1431,
+          "duration": 378
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "rsram",
+          "start": 1053,
+          "end": 1431,
+          "duration": 378
+        }
+      ]
+    },
+    "6": {
+      "start": 1521,
+      "slot": 1521,
+      "iteration": 0,
+      "name": "Store_up (after SiLU_up, odma0->dram)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "odma0",
+          "start": 1521,
+          "end": 1551,
+          "duration": 30
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "rsram",
+          "start": 1521,
+          "end": 1551,
+          "duration": 30
+        }
+      ]
+    },
+    "7": {
+      "start": 0,
+      "slot": 0,
+      "iteration": 0,
+      "name": "Aload (odma0, dram->lsram, feeds Hlink)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "odma0",
+          "start": 0,
+          "end": 114,
+          "duration": 114
+        }
+      ]
+    },
+    "8": {
+      "start": 2106,
+      "slot": 0,
+      "iteration": 1,
+      "name": "SiLU_dn (after MMA_dn, vectorcore)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "vector_core",
+          "start": 2106,
+          "end": 2484,
+          "duration": 378
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "rsram",
+          "start": 2106,
+          "end": 2484,
+          "duration": 378
+        }
+      ]
+    },
+    "9": {
+      "start": 2574,
+      "slot": 468,
+      "iteration": 1,
+      "name": "Store_dn (after SiLU_dn, odma0->dram)",
+      "phases": [
+        {
+          "phase_id": 0,
+          "resource_name": "odma0",
+          "start": 2574,
+          "end": 2604,
+          "duration": 30
+        },
+        {
+          "phase_id": 1,
+          "resource_name": "rsram",
+          "start": 2574,
+          "end": 2604,
+          "duration": 30
+        }
+      ]
+    }
+  },
+  "flows": [
+    {
+      "idx": 0,
+      "prod": 0,
+      "cons": 3,
+      "delta": 1,
+      "memory_name": "wsram",
+      "start_bank": "ping",
+      "bank": "ping",
+      "write_time": 585,
+      "write_end": 1185,
+      "read_time": 2106,
+      "read_end": 4210,
+      "release_time": 4210,
+      "write_resource": 6,
+      "read_resource": 7
+    },
+    {
+      "idx": 1,
+      "prod": 1,
+      "cons": 3,
+      "delta": 1,
+      "memory_name": "asram",
+      "start_bank": "ping",
+      "bank": "ping",
+      "write_time": 468,
+      "write_end": 710,
+      "read_time": 2106,
+      "read_end": 3158,
+      "release_time": 3158,
+      "write_resource": 8,
+      "read_resource": 9
+    },
+    {
+      "idx": 2,
+      "prod": 2,
+      "cons": 4,
+      "delta": 1,
+      "memory_name": "asram",
+      "start_bank": "ping",
+      "bank": "ping",
+      "write_time": 1053,
+      "write_end": 1295,
+      "read_time": 3159,
+      "read_end": 4211,
+      "release_time": 4211,
+      "write_resource": 8,
+      "read_resource": 9
+    }
+  ],
+  "verify": {
+    "ok": true,
+    "node_time_ok": true,
+    "dependency_ok": true,
+    "resource_slot_ok": true,
+    "vector_issue_gap_ok": true,
+    "bank_slot_ok": true,
+    "bank_port_ok": true,
+    "errors": []
+  },
+  "bank_load": {},
+  "_debug_group_tail_empty": [
+    {
+      "group_idx": 0,
+      "group_start": 0,
+      "group_end": 117,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 1,
+      "group_start": 117,
+      "group_end": 234,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 2,
+      "group_start": 234,
+      "group_end": 351,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 3,
+      "group_start": 351,
+      "group_end": 468,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 4,
+      "group_start": 468,
+      "group_end": 585,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 5,
+      "group_start": 585,
+      "group_end": 702,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 6,
+      "group_start": 702,
+      "group_end": 819,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 7,
+      "group_start": 819,
+      "group_end": 936,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 8,
+      "group_start": 936,
+      "group_end": 1053,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 9,
+      "group_start": 1053,
+      "group_end": 1170,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 10,
+      "group_start": 1170,
+      "group_end": 1287,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 11,
+      "group_start": 1287,
+      "group_end": 1404,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 12,
+      "group_start": 1404,
+      "group_end": 1521,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 13,
+      "group_start": 1521,
+      "group_end": 1638,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 14,
+      "group_start": 1638,
+      "group_end": 1755,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 15,
+      "group_start": 1755,
+      "group_end": 1872,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 16,
+      "group_start": 1872,
+      "group_end": 1989,
+      "trailing_empty": 0,
+      "ii_before": 2105,
+      "ii_after": 2105
+    },
+    {
+      "group_idx": 17,
+      "group_start": 1989,
+      "group_end": 2106,
+      "trailing_empty": 1,
+      "ii_before": 2106,
+      "ii_after": 2105
+    }
+  ]
+}
